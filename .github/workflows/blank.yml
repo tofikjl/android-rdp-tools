@@ -194,6 +194,11 @@ jobs:
 
           New-NetFirewallRule -DisplayName 'SSH through Tailscale' -Direction Inbound -Protocol TCP -LocalPort 22 -RemoteAddress '100.64.0.0/10' -Action Allow
 
+          $sshRule = Get-NetFirewallRule -Name 'OpenSSH-Server-In-TCP' -ErrorAction SilentlyContinue
+          if ($sshRule) {
+            Set-NetFirewallRule -Name 'OpenSSH-Server-In-TCP' -Enabled False
+          }
+
       - name: Diagnose SSH Server
         shell: pwsh
         if: always()
