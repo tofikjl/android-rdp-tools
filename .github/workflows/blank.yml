@@ -161,7 +161,21 @@ jobs:
           }
 
           "RDP_ADDRESS=$ip" | Out-File $env:GITHUB_ENV -Encoding utf8 -Append
-          "## RDP Connection`nAddress: $ip`nUsername: RDP" | Out-File $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
+          "## RDP
+              - name: Diagnose SSH Server
+      shell: pwsh
+      if: always()
+      run: |
+        Write-Host "=== SSH SERVICE ==="
+        Get-Service sshd | Format-List *
+
+        Write-Host "=== SSH CONFIGURATION ==="
+        Get-Content 'C:\ProgramData\ssh\sshd_config'
+
+        Write-Host "=== SSH EVENT LOG ==="
+        Get-WinEvent -LogName 'OpenSSH/Operational' -MaxEvents 30 -ErrorAction SilentlyContinue |
+          Format-List TimeCreated, Id, LevelDisplayName, Message
+          nection`nAddress: $ip`nUsername: RDP" | Out-File $env:GITHUB_STEP_SUMMARY -Encoding utf8 -Append
       - name: Install and Configure SSH Server
         shell: pwsh
         run: |
